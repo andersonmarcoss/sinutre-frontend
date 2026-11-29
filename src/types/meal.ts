@@ -27,10 +27,16 @@ export interface CreateMealPayload {
   }[];
 }
 
+export type UpdateMealPayload = CreateMealPayload;
+
 export interface MealItem {
-  id: number;
-  grams: number;
+  mealId?: number;
   foodId: number;
+  foodG: number;
+  calories: number;
+  carbs: number;
+  protein: number;
+  fat: number;
   food?: {
     id: number;
     name: string;
@@ -43,7 +49,7 @@ export interface MealItem {
 
 export interface Meal {
   id: number;
-  name: string;
+  name: string | null;
   type: MealCategory;
   createdAt: string;
   eatTime: string;

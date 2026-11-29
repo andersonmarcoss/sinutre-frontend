@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
 import { FormField } from '../forms/FormField';
-
 import { FoodItem } from '@/types/meal';
 import { Food } from '@/types/food';
 import { searchFoods } from '@/services/foodService';
+import { parseNumericInput } from '@/utils/number';
 
 interface MealItemFormProps {
   onAdd: (item: FoodItem) => void;
@@ -12,24 +12,29 @@ interface MealItemFormProps {
 
 export function MealItemForm({ onAdd }: MealItemFormProps) {
   const [query, setQuery] = useState('');
-
   const [foods, setFoods] = useState<Food[]>([]);
-
   const [selectedFood, setSelectedFood] =
     useState<Food | null>(null);
-
   const [grams, setGrams] = useState('');
+  const [itemErrors, setItemErrors] = useState<{ food?: string; grams?: string }>({});
 
   function handleAdd() {
+    const nextErrors: { food?: string; grams?: string } = {};
     if (!selectedFood) {
-      return;
+      nextErrors.food = 'Selecione um alimento da lista.';
+    }
+    const gramsValue = parseNumericInput(grams);
+    if (gramsValue === null) {
+      nextErrors.grams = 'Informe as gramas.';
+    } else if (Number.isNaN(gramsValue) || gramsValue <= 0 || gramsValue > 10000) {
+      nextErrors.grams = 'Entre 1 e 10.000 g.';
     }
 
-    const gramsValue = Number(grams);
-
-    if (gramsValue <= 0) {
+    if (!selectedFood || gramsValue === null || nextErrors.food || nextErrors.grams) {
+      setItemErrors(nextErrors);
       return;
     }
+    setItemErrors({});
 
     onAdd({
         id: Date.now(),
@@ -91,6 +96,7 @@ export function MealItemForm({ onAdd }: MealItemFormProps) {
         <FormField
           label="Alimento"
           htmlFor="item-name"
+          error={itemErrors.food}
         >
           <input
             id="item-name"
@@ -99,7 +105,7 @@ export function MealItemForm({ onAdd }: MealItemFormProps) {
               selectedFood?.name ?? query
             }
             placeholder="Digite um alimento"
-            className="input input-bordered w-full"
+            className={`input input-bordered w-full ${itemErrors.food ? 'input-error' : ''}`}
             onChange={(e) => {
               setSelectedFood(null);
               setQuery(e.target.value);
@@ -131,11 +137,12 @@ export function MealItemForm({ onAdd }: MealItemFormProps) {
       <FormField
         label="Gramas"
         htmlFor="item-grams"
+        error={itemErrors.grams}
       >
         <input
           id="item-grams"
           type="number"
-          className="input input-bordered w-full"
+          className={`input input-bordered w-full ${itemErrors.grams ? 'input-error' : ''}`}
           value={grams}
           onChange={(e) =>
             setGrams(e.target.value)

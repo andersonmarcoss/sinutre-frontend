@@ -126,8 +126,8 @@ export function DashboardPage({ drawerId }: DashboardPageProps) {
           <AddMealCard onSelectCategory={modal.openWith} />
         </div>
 
-        <MealsTable meals={meals} />
-        <MealsList meals={meals} />
+        <MealsTable meals={meals} onActionClick={modal.openForEdit} />
+        <MealsList meals={meals} onActionClick={modal.openForEdit} />
       </div>
 
       <MealFab onSelectCategory={modal.openWith} />
@@ -137,6 +137,7 @@ export function DashboardPage({ drawerId }: DashboardPageProps) {
         typeMeal={modal.selectedCategory}
         onClose={modal.close}
         onMealCreated={loadDashboardData}
+        mealToEdit={modal.editingMeal}
       />
     </>
   );
