@@ -15,3 +15,7 @@ export async function updateMeal(id: number, meal: UpdateMealPayload) {
   const response = await api.put(`/meals/${id}`, meal);
   return response.data;
 }
+
+export async function deleteMeal(id: number) {
+  await api.delete(`/meals/${id}`);
+}

@@ -10,12 +10,13 @@ import { AddMealModal } from '@/components/modal/AddMealModal';
 import { useAuth } from '@/context/AuthContext';
 import type { Meal } from '@/types/meal';
 import { useMealModal } from '@/hooks/useMealModal';
-import { getMeals } from '@/services/mealService';
+import { getMeals, deleteMeal } from '@/services/mealService';
 import { isSameLocalDay, isSameLocalMonth } from '@/utils/date';
 import { Link } from 'react-router-dom';
 import { getProfile } from '@/services/profileService';
 import type { Profile } from '@/types/profile';
 import { getApiError } from '@/lib/api';
+import { ConfirmModal } from '@/components/modal/ConfirmModal';
 
 interface DashboardPageProps {
   drawerId: string;
@@ -29,6 +30,8 @@ export function DashboardPage({ drawerId }: DashboardPageProps) {
   const [loading, setLoading] = useState(true);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [mealToDelete, setMealToDelete] = useState<Meal | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   async function loadDashboardData() {
     try {
@@ -43,6 +46,23 @@ export function DashboardPage({ drawerId }: DashboardPageProps) {
       setError(getApiError(err).message);
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handleConfirmDelete() {
+    if (!mealToDelete) return;
+
+    try {
+      setDeleting(true);
+      setError(null);
+      await deleteMeal(mealToDelete.id);
+      setMealToDelete(null);
+      await loadDashboardData();
+    } catch (err) {
+      setMealToDelete(null);
+      setError(getApiError(err).message);
+    } finally {
+      setDeleting(false);
     }
   }
 
@@ -138,6 +158,19 @@ export function DashboardPage({ drawerId }: DashboardPageProps) {
         onClose={modal.close}
         onMealCreated={loadDashboardData}
         mealToEdit={modal.editingMeal}
+      />
+
+      <ConfirmModal
+        open={mealToDelete !== null}
+        title="Excluir refeição"
+        message={`Tem certeza que deseja excluir "${
+          mealToDelete?.name || 'esta refeição'
+        }"?`}
+        confirmLabel="Excluir"
+        confirmVariant="error"
+        loading={deleting}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setMealToDelete(null)}
       />
     </>
   );
