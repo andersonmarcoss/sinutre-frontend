@@ -1,4 +1,4 @@
-import { DotsThreeVertical } from '@phosphor-icons/react';
+import { MealRowActions } from './MealRowActions';
 import { MEAL_CATEGORY_BY_ID } from '@/constants/mealCategories';
 import type { Meal } from '@/types/meal';
 import { formatDate } from '@/utils/date';
@@ -6,10 +6,11 @@ import { formatNumber } from '@/utils/number';
 
 interface MealListItemProps {
   meal: Meal;
-  onActionClick?: (meal: Meal) => void;
+  onEdit?: (meal: Meal) => void;
+  onDelete?: (meal: Meal) => void;
 }
 
-export function MealListItem({ meal, onActionClick }: MealListItemProps) {
+export function MealListItem({ meal, onEdit, onDelete }: MealListItemProps) {
   const category = MEAL_CATEGORY_BY_ID[meal.type];
   const Icon = category.Icon;
 
@@ -27,14 +28,7 @@ export function MealListItem({ meal, onActionClick }: MealListItemProps) {
         <span className="badge badge-primary badge-outline badge-sm">
           {formatNumber(meal.totals.calories, 0)} kcal
         </span>
-        <button
-          type="button"
-          onClick={() => onActionClick?.(meal)}
-          className="btn btn-ghost btn-sm btn-square"
-          aria-label="Mais ações"
-        >
-          <DotsThreeVertical size={18} />
-        </button>
+        <MealRowActions meal={meal} onEdit={onEdit} onDelete={onDelete} />
       </div>
     </article>
   );

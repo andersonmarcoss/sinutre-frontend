@@ -23,3 +23,4 @@ export { MealItemForm } from './modal/MealItemForm';
 export { MealItemsTable } from './modal/MealItemsTable';
 export { MealMacrosSummary } from './modal/MealMacrosSummary';
 export { MealMetadataForm } from './modal/MealMetadataForm';
+export { MealRowActions } from './meals/MealRowActions';
