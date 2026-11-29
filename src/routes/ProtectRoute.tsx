@@ -1,44 +1,72 @@
+import { useEffect, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
-import { getToken, setToken } from '@/lib/api';
-import { useEffect, useState } from 'react';
+import { getToken } from '@/lib/api';
+import { exchangeAuthCode } from '@/services/authService';
 
-// Lê ?token=... do callback do backend (rota /auth/github/callback),
-// salva no localStorage e limpa a query string da URL.
-function consumeTokenFromUrl(): string | null {
+function getAuthCodeFromUrl(): string | null {
   const params = new URLSearchParams(window.location.search);
-  const token = params.get('token');
-  if (!token) return null;
-  setToken(token);
-  window.history.replaceState({}, '', window.location.pathname);
-  return token;
+  return params.get('code');
 }
-
 
 export function ProtectedRoute({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const { loading } = useAuth();
+  const { loading, refreshUser } = useAuth();
 
-  const [token, setLocalToken] = useState<string | null>(
-      () => consumeTokenFromUrl() ?? getToken(),
-    );
-
+  const [token, setLocalToken] = useState<string | null>(() => getToken());
+  const [pendingCode, setPendingCode] = useState<string | null>(() =>
+    getAuthCodeFromUrl(),
+  );
 
   useEffect(() => {
-      // Caso o token chegue depois do mount (ex.: voltando do GitHub).
-      const fromUrl = consumeTokenFromUrl();
-      if (fromUrl) setLocalToken(fromUrl);
-    }, []);
-    
+    if (!pendingCode) return;
+
+    if (window.location.search.includes('code=')) {
+      window.history.replaceState({}, '', window.location.pathname);
+    }
+
+    let cancelled = false;
+
+    exchangeAuthCode(pendingCode)
+      .then(async (newToken) => {
+        await refreshUser();
+        if (!cancelled) {
+          setLocalToken(newToken);
+          setPendingCode(null);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setPendingCode(null);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [pendingCode, refreshUser]);
+
+  if (pendingCode) {
+    return (
+      <div className="min-h-screen flex items-center justify-center text-base-content/60">
+        Autenticando...
+      </div>
+    );
+  }
+
   if (!token) {
     return <Navigate to="/login" replace />;
   }
 
   if (loading) {
-    return <div>Carregando...</div>;
+    return (
+      <div className="min-h-screen flex items-center justify-center text-base-content/60">
+        Carregando...
+      </div>
+    );
   }
 
   return <>{children}</>;

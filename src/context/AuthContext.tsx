@@ -3,8 +3,9 @@ import {
   useContext,
   useEffect,
   useState,
+  useCallback
 } from 'react';
-import { clearToken, api } from '@/lib/api';
+import { clearToken, api, getToken } from '@/lib/api';
 import type { User } from '@/types/user';
 
 interface AuthContextData {
@@ -30,28 +31,28 @@ export function AuthProvider({
   const [loading, setLoading] =
     useState(true);
 
-  async function refreshUser() {
+  const refreshUser = useCallback(async () => {
     try {
-      const response = await api.get(
-        '/auth/me',
-      );
-
+      const response = await api.get('/auth/me');
       setUser(response.data);
     } catch {
       setUser(null);
     }
-  }
+  }, []);
 
   function logout() {
-  clearToken();
-  setUser(null);
-}
+    clearToken();
+    setUser(null);
+  }
 
   useEffect(() => {
-    refreshUser().finally(() =>
-      setLoading(false),
-    );
-  }, []);
+    if (!getToken()) {
+      setLoading(false);
+      return;
+    }
+
+    refreshUser().finally(() => setLoading(false));
+  }, [refreshUser]);
 
   return (
     <AuthContext.Provider
