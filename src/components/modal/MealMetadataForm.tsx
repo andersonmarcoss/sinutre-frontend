@@ -13,6 +13,10 @@ interface MealMetadataProp {
 
 export function MealMetadataForm( {meal, setMeal, errors, canEditCategory = false} : MealMetadataProp) {
   const [datePart = '', timePart = ''] = meal.eatTime.split('T');
+  const dateError =
+  errors?.eatTime && !datePart ? errors.eatTime : undefined;
+  const timeError =
+  errors?.eatTime && datePart ? errors.eatTime : undefined;
   return (
     <section className="grid lg:grid-cols-3 gap-4 mb-8">
       <FormField label="Descrição" htmlFor="meal-description" className="lg:col-span-1" error={errors?.description}>
@@ -56,42 +60,44 @@ export function MealMetadataForm( {meal, setMeal, errors, canEditCategory = fals
         </select>
       </FormField>
 
-      <FormField label="Data e horário" htmlFor="meal-date" error={errors?.eatTime}>
-        <div className="grid grid-cols-2 gap-2">
-          <input
-            id="meal-date"
-            type="date"
-            value={datePart}
-            className={`input input-bordered w-full ${errors?.eatTime && !datePart ? 'input-error' : ''}`}
-            onChange={(e) => {
-              const newDate = e.target.value;
-              setMeal({
-                ...meal,
-                eatTime: newDate
-                  ? timePart
-                    ? `${newDate}T${timePart}`
-                    : newDate
-                  : '',
-              });
-            }}
-          />
-          <input
-            id="meal-time"
-            type="time"
-            value={timePart}
-            aria-label="Horário da refeição"
-            className={`input input-bordered w-full ${errors?.eatTime && !timePart ? 'input-error' : ''}`}
-            onChange={(e) => {
-              const newTime = e.target.value;
-              const baseDate = datePart || getTodayLocalDateInput();
-              setMeal({
-                ...meal,
-                eatTime: newTime ? `${baseDate}T${newTime}` : datePart,
-              });
-            }}
-          />
+         <div className="grid grid-cols-2 gap-2">
+          <FormField label="Data" htmlFor="meal-date" error={dateError}>
+            <input
+              id="meal-date"
+              type="date"
+              value={datePart}
+              className={`input input-bordered w-full ${dateError ? 'input-error' : ''}`}
+              onChange={(e) => {
+                const newDate = e.target.value;
+                setMeal({
+                  ...meal,
+                  eatTime: newDate
+                    ? timePart
+                      ? `${newDate}T${timePart}`
+                      : newDate
+                    : '',
+                });
+              }}
+            />
+          </FormField>
+
+          <FormField label="Horário" htmlFor="meal-time" error={timeError}>
+            <input
+              id="meal-time"
+              type="time"
+              value={timePart}
+              className={`input input-bordered w-full ${timeError ? 'input-error' : ''}`}
+              onChange={(e) => {
+                const newTime = e.target.value;
+                const baseDate = datePart || getTodayLocalDateInput();
+                setMeal({
+                  ...meal,
+                  eatTime: newTime ? `${baseDate}T${newTime}` : datePart,
+                });
+              }}
+            />
+          </FormField>
         </div>
-   </FormField>
     </section>
   );
 }
